@@ -7,21 +7,7 @@
     "frontendDist": "../src"
   },
   "app": {
-    "windows": [
-      {
-        "title": "Wa-Srit!",
-        "url": "https://web.whatsapp.com",
-        "width": 1100,
-        "height": 750,
-        "minWidth": 400,
-        "minHeight": 500,
-        "resizable": true,
-        "center": true,
-        "devtools": false,
-        "dragDropEnabled": false,
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-backgrounding-occluded-windows --enable-features=msWebView2EnableDraggableRegions"
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": null
     }

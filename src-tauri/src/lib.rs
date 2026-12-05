@@ -1,6 +1,7 @@
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    webview::WebviewWindowBuilder,
     Manager, WindowEvent,
 };
 
@@ -28,19 +29,6 @@ pub fn run() {
                 win.set_focus().ok();
             }
         }))
-        .on_navigation(|webview, url| {
-            // Link eksternal (mis. wa.me, api.whatsapp.com, help links) ->
-            // buka di browser default user, jangan dirender di sini.
-            if is_external(&url) {
-                use tauri_plugin_opener::OpenerExt;
-                let _ = webview
-                    .app_handle()
-                    .opener()
-                    .open_url(url.as_str(), None::<&str>);
-                return false;
-            }
-            true
-        })
         .on_window_event(|window, event| match event {
             // Hemat RAM & nyaman: tombol X hanya sembunyikan ke tray, app tetap
             // bisa menerima notifikasi; window tetap satu, tidak bertambah.
@@ -51,6 +39,34 @@ pub fn run() {
             _ => {}
         })
         .setup(|app| {
+            // Window dibuat di kode (bukan config) agar bisa memasang
+            // handler on_navigation untuk membuka link eksternal di browser.
+            let win = WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::External(
+                "https://web.whatsapp.com".parse().expect("valid url"),
+            ))
+            .title("Wa-Srit!")
+            .inner_size(1100.0, 750.0)
+            .min_inner_size(400.0, 500.0)
+            .resizable(true)
+            .center()
+            .devtools(false)
+            .disable_drag_drop_handler()
+            .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-backgrounding-occluded-windows --enable-features=msWebView2EnableDraggableRegions")
+            .build()?;
+
+            // Link eksternal (mis. wa.me, api.whatsapp.com, help links) ->
+            // buka di browser default user, jangan dirender di sini.
+            win.on_navigation(|url| {
+                if is_external(&url) {
+                    use tauri_plugin_opener::OpenerExt;
+                    let _ = app
+                        .opener()
+                        .open_url(url.as_str(), None::<&str>);
+                    return false;
+                }
+                true
+            });
+
             let show = MenuItem::with_id(app, "show", "Show", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
