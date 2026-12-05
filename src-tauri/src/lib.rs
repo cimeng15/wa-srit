@@ -42,6 +42,7 @@ pub fn run() {
             // Window dibuat di kode (bukan config) agar bisa memasang
             // handler on_navigation untuk membuka link eksternal di browser.
             let app_handle = app.handle().clone();
+            let opener_handle = app_handle.clone();
             WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::External(
                 "https://web.whatsapp.com".parse().expect("valid url"),
             ))
@@ -61,6 +62,17 @@ pub fn run() {
                     return false;
                 }
                 true
+            })
+            .on_new_window(move |url, _features| {
+                // WhatsApp Web membuka link eksternal via window.open /
+                // target="_blank" (bukan navigasi top-level), jadi ini yang
+                // menangani klik link -> browser default Windows.
+                if is_external(&url) {
+                    use tauri_plugin_opener::OpenerExt;
+                    let _ = opener_handle.opener().open_url(url.as_str(), None::<&str>);
+                    return tauri::webview::NewWindowResponse::Deny;
+                }
+                tauri::webview::NewWindowResponse::Allow
             })
             .build()?;
 
