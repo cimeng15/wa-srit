@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Wa-Srit",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "identifier": "id.smkdata.wa-srit",
   "build": {
     "frontendDist": "../src"
@@ -17,7 +17,9 @@
         "minHeight": 500,
         "resizable": true,
         "center": true,
-        "devtools": false
+        "devtools": false,
+        "dragDropEnabled": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-backgrounding-occluded-windows --enable-features=msWebView2EnableDraggableRegions"
       }
     ],
     "security": {

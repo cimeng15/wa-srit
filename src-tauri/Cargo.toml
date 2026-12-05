@@ -1,6 +1,6 @@
 [package]
 name = "wa-srit"
-version = "0.1.2"
+version = "0.2.0"
 description = "Wa-Srit — lightweight WhatsApp Web desktop wrapper"
 authors = ["you"]
 license = ""
@@ -21,3 +21,5 @@ tauri-build = { version = "2.7.2" }
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.12.3", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
